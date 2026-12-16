@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Handmade by Nano | تحف فنية وشموع يدوية</title>
+    <!-- خطوط عربية فاخرة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -40,6 +42,7 @@
             overflow-x: hidden;
         }
 
+        /* تأثيرات الحركة عند التمرير */
         .reveal {
             opacity: 0;
             transform: translateY(30px);
@@ -50,6 +53,7 @@
             transform: translateY(0);
         }
 
+        /* الشريط العلوي (Navbar) */
         header {
             position: fixed;
             top: 0;
@@ -168,6 +172,7 @@
             color: var(--gold);
         }
 
+        /* القسم الرئيسي (Hero Section) */
         .hero {
             margin-top: 75px;
             min-height: 82vh;
@@ -215,6 +220,7 @@
             font-size: 0.85rem;
             font-weight: 700;
             margin-bottom: 20px;
+            animation: fadeInDown 1s ease;
         }
 
         .hero-title {
@@ -320,6 +326,7 @@
             object-fit: cover;
         }
 
+        /* شريط لوحة تحكم الأدمن (يظهر فقط عند تسجيل دخول صاحبة المتجر) */
         .admin-banner {
             display: none;
             background: #2C2724;
@@ -361,6 +368,7 @@
             flex-wrap: wrap;
         }
 
+        /* قسم التصنيفات والمنتجات */
         .shop-section {
             max-width: 1280px;
             margin: 80px auto;
@@ -382,6 +390,7 @@
             font-size: 1rem;
         }
 
+        /* أزرار الفلترة */
         .filter-tabs {
             display: flex;
             justify-content: center;
@@ -408,6 +417,7 @@
             box-shadow: 0 5px 15px rgba(197, 160, 89, 0.25);
         }
 
+        /* شبكة المنتجات */
         .products-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -519,6 +529,7 @@
             color: #fff;
         }
 
+        /* أدوات التحكم الخاصة بالأدمن داخل كل بطاقة منتج */
         .admin-card-tools {
             display: none;
             background: #FFF9EE;
@@ -559,6 +570,7 @@
         }
         .btn-del-sm:hover { background: #DC2626; color: #fff; }
 
+        /* قسم الطلبات الخاصة */
         .custom-order-box {
             background: var(--bg-secondary);
             border-radius: 28px;
@@ -572,6 +584,7 @@
             border: 1px solid var(--border-color);
         }
 
+        /* النوافذ المنبثقة (Modals) */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -646,6 +659,7 @@
             background: #fff;
         }
 
+        /* سلة المشتريات الجانبية */
         .cart-drawer {
             position: fixed;
             top: 0;
@@ -687,6 +701,7 @@
             object-fit: cover;
         }
 
+        /* التذييل (Footer) */
         footer {
             background: #2C2724;
             color: #E6DFD5;
@@ -712,6 +727,7 @@
             transform: translateY(-3px);
         }
 
+        /* إشعارات سريعة (Toast) */
         .toast {
             position: fixed;
             bottom: 25px;
@@ -745,6 +761,7 @@
 </head>
 <body>
 
+    <!-- الشريط العلوي -->
     <header>
         <div class="nav-container">
             <a href="#" class="logo">
@@ -759,12 +776,14 @@
             </ul>
 
             <div class="nav-actions">
+                <!-- زر سلة الزبائن -->
                 <button class="btn-icon" onclick="toggleCart()">
                     <i class="fa-solid fa-bag-shopping"></i>
                     <span>السلة</span>
                     <span class="cart-badge" id="cartCount">0</span>
                 </button>
 
+                <!-- زر دخول صاحبة المتجر / حساب الزبون -->
                 <button class="btn-icon" id="authBtn" onclick="openLoginModal()">
                     <i class="fa-solid fa-user-lock"></i>
                     <span id="authBtnText">دخول الإدارة</span>
@@ -773,18 +792,19 @@
         </div>
     </header>
 
+    <!-- شريط التحكم الخاص بصاحبة المتجر (يظهر بعد تسجيل الدخول كمديرة) -->
     <div class="admin-banner" id="adminBanner">
         <div class="admin-banner-inner">
             <div class="admin-status">
                 <i class="fa-solid fa-crown"></i>
-                <span>وضع الإدارة مفعّل — يمكنكِ تعديل الأسعار أو إضافة منتجات جديدة</span>
+                <span>أهلاً بكِ Nano في وضع الإدارة — يمكنكِ الآن تعديل الأسعار أو إضافة وحذف المنتجات</span>
             </div>
             <div class="admin-controls">
                 <button class="btn-primary" style="padding: 8px 18px; font-size: 0.85rem;" onclick="openProductModal()">
                     <i class="fa-solid fa-plus"></i> إضافة منتج جديد
                 </button>
-                <button class="btn-icon" style="color: #fff; border-color: rgba(255,255,255,0.3);" onclick="openChangePasswordModal()">
-                    <i class="fa-solid fa-key"></i> تغيير كلمة السر
+                <button class="btn-icon" style="color: #fff; border-color: rgba(255,255,255,0.3);" onclick="openCredentialsModal()">
+                    <i class="fa-solid fa-key"></i> تغيير اسم وكلمة السر
                 </button>
                 <button class="btn-icon" style="color: #fff; border-color: rgba(255,255,255,0.3);" onclick="resetDefaultProducts()">
                     <i class="fa-solid fa-rotate-left"></i> استعادة الافتراضي
@@ -796,6 +816,7 @@
         </div>
     </div>
 
+    <!-- القسم الترحيبي (Hero) -->
     <section class="hero" id="home">
         <div class="hero-container">
             <div class="hero-content">
@@ -831,12 +852,14 @@
         </div>
     </section>
 
+    <!-- قسم المنتجات -->
     <section class="shop-section reveal" id="products">
         <div class="section-header">
             <h2>تشكيلة منتجاتنا</h2>
             <p>اختاري القطعة التي تناسب ذوقك وأضيفيها إلى السلة لإتمام الطلب مباشرة</p>
         </div>
 
+        <!-- أزرار التصنيف -->
         <div class="filter-tabs">
             <button class="filter-btn active" onclick="filterProducts('all', this)">الكل</button>
             <button class="filter-btn" onclick="filterProducts('vases', this)">فازات وتحف جبسية</button>
@@ -845,9 +868,13 @@
             <button class="filter-btn" onclick="filterProducts('custom', this)">صواني وهدايا بالاسم</button>
         </div>
 
-        <div class="products-grid" id="productsGrid"></div>
+        <!-- شبكة عرض المنتجات -->
+        <div class="products-grid" id="productsGrid">
+            <!-- يتم توليد البطاقات تلقائياً عبر JavaScript -->
+        </div>
     </section>
 
+    <!-- قسم الطلب المخصص -->
     <section class="shop-section reveal" id="custom">
         <div class="custom-order-box">
             <div>
@@ -870,6 +897,7 @@
         </div>
     </section>
 
+    <!-- التذييل -->
     <footer>
         <h3 style="font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.8rem;">Handmade by Nano</h3>
         <p style="margin-top: 8px; opacity: 0.8;">قطع فنية مصنوعة يدوياً لتبقى ذكرى جميلة</p>
@@ -880,13 +908,16 @@
         <p style="font-size: 0.85rem; opacity: 0.6; margin-top: 20px;">جميع الحقوق محفوظة © 2026 Handmade by Nano</p>
     </footer>
 
+    <!-- سلة المشتريات للزبائن -->
     <div class="cart-drawer" id="cartDrawer">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
             <h3><i class="fa-solid fa-bag-shopping" style="color: var(--gold);"></i> سلة المشتريات</h3>
             <button class="btn-icon" onclick="toggleCart()"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <div class="cart-items" id="cartItemsContainer"></div>
+        <div class="cart-items" id="cartItemsContainer">
+            <!-- عناصر السلة -->
+        </div>
 
         <div style="border-top: 1px solid var(--border-color); padding-top: 15px;">
             <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; margin-bottom: 15px;">
@@ -899,6 +930,7 @@
         </div>
     </div>
 
+    <!-- نافذة تسجيل الدخول (الفرق بين حساب الإدارة وحساب الزبون) -->
     <div class="modal-overlay" id="loginModal">
         <div class="modal-box">
             <button class="modal-close" onclick="closeModal('loginModal')"><i class="fa-solid fa-xmark"></i></button>
@@ -906,14 +938,14 @@
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">
                 هذا القسم مخصص لصاحبة المتجر لإدارة المنتجات والأسعار. (الزبائن يمكنهم التسوق والطلب مباشرة دون الحاجة لتسجيل دخول).
             </p>
-            <form onsubmit="handleAdminLogin(event)" autocomplete="off">
+            <form onsubmit="handleAdminLogin(event)">
                 <div class="form-group">
                     <label>اسم المستخدم</label>
-                    <input type="text" id="adminUser" placeholder="أدخلي اسم المستخدم" autocomplete="off" required>
+                    <input type="text" id="adminUser" placeholder="أدخلي اسم المستخدم (nano)" required>
                 </div>
                 <div class="form-group">
                     <label>كلمة المرور</label>
-                    <input type="password" id="adminPass" placeholder="أدخلي كلمة المرور" autocomplete="new-password" required>
+                    <input type="password" id="adminPass" placeholder="أدخلي كلمة المرور (nano2026)" required>
                 </div>
                 <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
                     دخول لوحة التحكم
@@ -922,33 +954,35 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="changePassModal">
+    <!-- نافذة تغيير اسم المستخدم وكلمة السر في أي وقت -->
+    <div class="modal-overlay" id="credentialsModal">
         <div class="modal-box">
-            <button class="modal-close" onclick="closeModal('changePassModal')"><i class="fa-solid fa-xmark"></i></button>
-            <h3 style="margin-bottom: 8px;">تغيير بيانات الدخول</h3>
+            <button class="modal-close" onclick="closeModal('credentialsModal')"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-bottom: 8px;">تغيير اسم المستخدم وكلمة السر</h3>
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">
-                يمكنكِ تحديث اسم المستخدم وكلمة المرور الخاصة بحساب الإدارة في أي وقت.
+                يمكنكِ تحديث بيانات دخول الإدارة في أي وقت وتُحفظ في هذا المتصفح.
             </p>
-            <form onsubmit="handleChangePassword(event)" autocomplete="off">
+            <form onsubmit="saveNewCredentials(event)">
                 <div class="form-group">
                     <label>اسم المستخدم الجديد</label>
-                    <input type="text" id="newAdminUser" placeholder="أدخلي اسم المستخدم الجديد" required>
+                    <input type="text" id="newUserInput" placeholder="أدخلي اسم المستخدم الجديد" required>
                 </div>
                 <div class="form-group">
                     <label>كلمة المرور الجديدة</label>
-                    <input type="password" id="newAdminPass" placeholder="أدخلي كلمة المرور الجديدة" minlength="4" required>
+                    <input type="password" id="newPassInput" placeholder="أدخلي كلمة المرور الجديدة" required>
                 </div>
                 <div class="form-group">
                     <label>تأكيد كلمة المرور الجديدة</label>
-                    <input type="password" id="confirmAdminPass" placeholder="أعيدي كتابة كلمة المرور" minlength="4" required>
+                    <input type="password" id="confirmPassInput" placeholder="أعيدي كتابة كلمة المرور الجديدة" required>
                 </div>
                 <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
-                    <i class="fa-solid fa-check"></i> حفظ كلمة السر الجديدة
+                    حفظ التغييرات
                 </button>
             </form>
         </div>
     </div>
 
+    <!-- نافذة إضافة / تعديل منتج (خاصة بصاحبة المتجر فقط) -->
     <div class="modal-overlay" id="productModal">
         <div class="modal-box">
             <button class="modal-close" onclick="closeModal('productModal')"><i class="fa-solid fa-xmark"></i></button>
@@ -988,9 +1022,11 @@
         </div>
     </div>
 
+    <!-- إشعار Toast -->
     <div class="toast" id="toast">تمت العملية بنجاح</div>
 
     <script>
+        // البيانات الافتراضية المستوحاة من منتجات متجر Handmade by Nano
         const defaultProducts = [
             {
                 id: 1,
@@ -1042,28 +1078,11 @@
             }
         ];
 
+        // تحميل المنتجات من الذاكرة أو استخدام الافتراضية
         let products = JSON.parse(localStorage.getItem('nano_products')) || defaultProducts;
         let cart = [];
         let isAdmin = sessionStorage.getItem('nano_is_admin') === 'true';
         let uploadedImageBase64 = "";
-
-        async function sha256(text) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(text);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        async function getTargetHashes() {
-            const savedCreds = JSON.parse(localStorage.getItem('nano_admin_creds'));
-            if (savedCreds && savedCreds.userHash && savedCreds.passHash) {
-                return savedCreds;
-            }
-            const defaultUserHash = await sha256("nano");
-            const defaultPassHash = await sha256("nano2026");
-            return { userHash: defaultUserHash, passHash: defaultPassHash };
-        }
 
         const categoryNames = {
             vases: "فازات وتحف",
@@ -1072,12 +1091,14 @@
             custom: "تصميم بالاسم"
         };
 
+        // تهيئة الصفحة عند التحميل
         window.onload = () => {
             if (isAdmin) enableAdminUI();
             renderProducts('all');
             initScrollReveal();
         };
 
+        // عرض المنتجات في الشبكة
         function renderProducts(filter = 'all') {
             const grid = document.getElementById('productsGrid');
             grid.innerHTML = '';
@@ -1104,6 +1125,7 @@
                             </button>
                         </div>
                     </div>
+                    <!-- أدوات التحكم تظهر لصاحبة المتجر فقط -->
                     <div class="admin-card-tools">
                         <button class="btn-edit-sm" onclick="openProductModal(${product.id})">
                             <i class="fa-solid fa-pen"></i> تعديل السعر / البيانات
@@ -1117,10 +1139,17 @@
             });
         }
 
+        // فلترة المنتجات
         function filterProducts(category, btn) {
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             renderProducts(category);
+        }
+
+        // --- نظام حساب صاحبة المتجر (Admin) ---
+        function getAdminCredentials() {
+            const saved = JSON.parse(localStorage.getItem('nano_admin_creds'));
+            return saved || { user: 'nano', pass: 'nano2026' };
         }
 
         function openLoginModal() {
@@ -1128,63 +1157,53 @@
                 showToast("أنتِ مسجلة الدخول بالفعل كمديرة للمتجر");
                 return;
             }
-            document.getElementById('adminUser').value = "";
-            document.getElementById('adminPass').value = "";
             document.getElementById('loginModal').classList.add('open');
         }
 
-        async function handleAdminLogin(e) {
+        function handleAdminLogin(e) {
             e.preventDefault();
-            const userInput = document.getElementById('adminUser').value.trim();
-            const passInput = document.getElementById('adminPass').value.trim();
+            const user = document.getElementById('adminUser').value.trim();
+            const pass = document.getElementById('adminPass').value.trim();
+            const creds = getAdminCredentials();
 
-            const userHash = await sha256(userInput);
-            const passHash = await sha256(passInput);
-            const target = await getTargetHashes();
-
-            if (userHash === target.userHash && passHash === target.passHash) {
+            if (user === creds.user && pass === creds.pass) {
                 isAdmin = true;
                 sessionStorage.setItem('nano_is_admin', 'true');
                 enableAdminUI();
                 closeModal('loginModal');
-                document.getElementById('adminUser').value = "";
-                document.getElementById('adminPass').value = "";
-                showToast("تم تسجيل الدخول بنجاح إلى لوحة الإدارة.");
+                showToast("مرحباً Nano! تم تفعيل صلاحيات تعديل الأسعار وإضافة المنتجات.");
             } else {
-                alert("بيانات الدخول غير صحيحة. يرجى التحقق والمحاولة مرة أخرى.");
+                alert("بيانات الدخول غير صحيحة!");
             }
         }
 
-        function openChangePasswordModal() {
+        function openCredentialsModal() {
             if (!isAdmin) return;
-            document.getElementById('newAdminUser').value = "";
-            document.getElementById('newAdminPass').value = "";
-            document.getElementById('confirmAdminPass').value = "";
-            document.getElementById('changePassModal').classList.add('open');
+            const creds = getAdminCredentials();
+            document.getElementById('newUserInput').value = creds.user;
+            document.getElementById('newPassInput').value = "";
+            document.getElementById('confirmPassInput').value = "";
+            document.getElementById('credentialsModal').classList.add('open');
         }
 
-        async function handleChangePassword(e) {
+        function saveNewCredentials(e) {
             e.preventDefault();
             if (!isAdmin) return;
+            const newUser = document.getElementById('newUserInput').value.trim();
+            const newPass = document.getElementById('newPassInput').value.trim();
+            const confirmPass = document.getElementById('confirmPassInput').value.trim();
 
-            const newUser = document.getElementById('newAdminUser').value.trim();
-            const newPass = document.getElementById('newAdminPass').value.trim();
-            const confirmPass = document.getElementById('confirmAdminPass').value.trim();
-
+            if (!newUser || !newPass) {
+                alert("يرجى إدخال اسم المستخدم وكلمة المرور الجديدة.");
+                return;
+            }
             if (newPass !== confirmPass) {
                 alert("كلمتا المرور غير متطابقتين!");
                 return;
             }
 
-            const newUserHash = await sha256(newUser);
-            const newPassHash = await sha256(newPass);
-
-            localStorage.setItem('nano_admin_creds', JSON.stringify({
-                userHash: newUserHash,
-                passHash: newPassHash
-            }));
-
-            closeModal('changePassModal');
+            localStorage.setItem('nano_admin_creds', JSON.stringify({ user: newUser, pass: newPass }));
+            closeModal('credentialsModal');
             showToast("تم تحديث اسم المستخدم وكلمة المرور بنجاح!");
         }
 
@@ -1202,6 +1221,7 @@
             showToast("تم تسجيل الخروج والعودة لوضع عرض الزبائن");
         }
 
+        // إضافة أو تعديل منتج
         function openProductModal(id = null) {
             uploadedImageBase64 = "";
             document.getElementById('prodImageFile').value = "";
@@ -1285,6 +1305,7 @@
             }
         }
 
+        // --- نظام سلة الزبائن ---
         function addToCart(id) {
             const prod = products.find(p => p.id === id);
             cart.push(prod);
@@ -1344,6 +1365,7 @@
             cart.forEach((item, i) => {
                 orderSummary += `${i + 1}. ${item.name} (${item.price})\n`;
             });
+            // فتح إنستغرام المتجر مع نسخ تفاصيل الطلب للحافظة
             navigator.clipboard?.writeText(orderSummary);
             alert("تم نسخ تفاصيل طلبكِ! سيتم توجيهكِ الآن إلى صفحة المتجر على إنستغرام لإرسال الرسالة وتأكيد الطلب:\n\n" + orderSummary);
             window.open("https://www.instagram.com/handmadee_by_nano", "_blank");
@@ -1353,6 +1375,7 @@
             window.open("https://www.instagram.com/handmadee_by_nano", "_blank");
         }
 
+        // أدوات مساعدة
         function closeModal(id) {
             document.getElementById(id).classList.remove('open');
         }
