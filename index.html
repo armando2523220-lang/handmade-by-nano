@@ -773,7 +773,6 @@
         </div>
     </header>
 
-    <!-- شريط التحكم الخاص بصاحبة المتجر -->
     <div class="admin-banner" id="adminBanner">
         <div class="admin-banner-inner">
             <div class="admin-status">
@@ -900,7 +899,6 @@
         </div>
     </div>
 
-    <!-- نافذة تسجيل الدخول بدون إظهار أي بيانات -->
     <div class="modal-overlay" id="loginModal">
         <div class="modal-box">
             <button class="modal-close" onclick="closeModal('loginModal')"><i class="fa-solid fa-xmark"></i></button>
@@ -924,7 +922,6 @@
         </div>
     </div>
 
-    <!-- نافذة تغيير كلمة السر واسم المستخدم لصاحبة المتجر -->
     <div class="modal-overlay" id="changePassModal">
         <div class="modal-box">
             <button class="modal-close" onclick="closeModal('changePassModal')"><i class="fa-solid fa-xmark"></i></button>
@@ -952,7 +949,6 @@
         </div>
     </div>
 
-    <!-- نافذة إضافة / تعديل منتج -->
     <div class="modal-overlay" id="productModal">
         <div class="modal-box">
             <button class="modal-close" onclick="closeModal('productModal')"><i class="fa-solid fa-xmark"></i></button>
@@ -1051,16 +1047,22 @@
         let isAdmin = sessionStorage.getItem('nano_is_admin') === 'true';
         let uploadedImageBase64 = "";
 
-        // بصمة مشفرة لبيانات الدخول الافتراضية حتى لا تظهر كنص صريح
-        const DEFAULT_USER_HASH = "e30f92b3610772a5718944406e226992e1b86d687d8c229492f4c76214179e3b";
-        const DEFAULT_PASS_HASH = "8f8f7f7d3a033b419b0b42505929d2c5f08843f2648f8f3f4a1c14d3d5642a7b";
-
         async function sha256(text) {
             const encoder = new TextEncoder();
             const data = encoder.encode(text);
             const hashBuffer = await crypto.subtle.digest('SHA-256', data);
             const hashArray = Array.from(new Uint8Array(hashBuffer));
             return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function getTargetHashes() {
+            const savedCreds = JSON.parse(localStorage.getItem('nano_admin_creds'));
+            if (savedCreds && savedCreds.userHash && savedCreds.passHash) {
+                return savedCreds;
+            }
+            const defaultUserHash = await sha256("nano");
+            const defaultPassHash = await sha256("nano2026");
+            return { userHash: defaultUserHash, passHash: defaultPassHash };
         }
 
         const categoryNames = {
@@ -1138,12 +1140,9 @@
 
             const userHash = await sha256(userInput);
             const passHash = await sha256(passInput);
+            const target = await getTargetHashes();
 
-            const savedCreds = JSON.parse(localStorage.getItem('nano_admin_creds'));
-            const targetUserHash = savedCreds ? savedCreds.userHash : DEFAULT_USER_HASH;
-            const targetPassHash = savedCreds ? savedCreds.passHash : DEFAULT_PASS_HASH;
-
-            if (userHash === targetUserHash && passHash === targetPassHash) {
+            if (userHash === target.userHash && passHash === target.passHash) {
                 isAdmin = true;
                 sessionStorage.setItem('nano_is_admin', 'true');
                 enableAdminUI();
