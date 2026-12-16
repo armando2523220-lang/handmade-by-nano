@@ -786,7 +786,7 @@
         <div class="admin-banner-inner">
             <div class="admin-status">
                 <i class="fa-solid fa-crown"></i>
-                <span>أهلاً بكِ Nano في وضع الإدارة — يمكنكِ الآن تعديل الأسعار أو إضافة وحذف المنتجات</span>
+                <span>أهلاً بكِ Nano في وضع الإدارة — التعديلات تُحفظ وتظهر لجميع الزبائن من أي جهاز</span>
             </div>
             <div class="admin-controls">
                 <button class="btn-primary" style="padding: 8px 18px; font-size: 0.85rem;" onclick="openProductModal()">
@@ -936,7 +936,7 @@
             <button class="modal-close" onclick="closeModal('credentialsModal')"><i class="fa-solid fa-xmark"></i></button>
             <h3 style="margin-bottom: 8px;">تغيير اسم المستخدم وكلمة السر</h3>
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">
-                يمكنكِ تحديث بيانات دخول الإدارة في أي وقت وتُحفظ في هذا المتصفح.
+                يمكنكِ تحديث بيانات دخول الإدارة في أي وقت وتُحفظ في قاعدة البيانات السحابية.
             </p>
             <form onsubmit="saveNewCredentials(event)">
                 <div class="form-group">
@@ -1000,6 +1000,8 @@
     <div class="toast" id="toast">تمت العملية بنجاح</div>
 
     <script>
+        const FIREBASE_DB_URL = "https://handmade-by-nano-default-rtdb.firebaseio.com";
+
         const defaultProducts = [
             {
                 id: 1,
@@ -1052,9 +1054,11 @@
         ];
 
         let products = JSON.parse(localStorage.getItem('nano_products')) || defaultProducts;
+        let currentFilter = 'all';
         let cart = [];
         let isAdmin = sessionStorage.getItem('nano_is_admin') === 'true';
         let uploadedImageBase64 = "";
+        let adminCredsCache = JSON.parse(localStorage.getItem('nano_admin_creds')) || { user: 'nano', pass: 'nano2026' };
 
         const categoryNames = {
             vases: "فازات وتحف",
@@ -1063,7 +1067,49 @@
             custom: "تصميم بالاسم"
         };
 
-        window.onload = () => {
+        async function dbGet(path) {
+            const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+            if (!res.ok) throw new Error("DB read error");
+            return await res.json();
+        }
+
+        async function dbPut(path, data) {
+            const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error("DB write error");
+            return await res.json();
+        }
+
+        async function syncFromCloud() {
+            try {
+                const cloudProducts = await dbGet('products');
+                if (Array.isArray(cloudProducts) && cloudProducts.length > 0) {
+                    products = cloudProducts;
+                    localStorage.setItem('nano_products', JSON.stringify(products));
+                    renderProducts(currentFilter);
+                } else if (cloudProducts === null) {
+                    products = defaultProducts;
+                    localStorage.setItem('nano_products', JSON.stringify(products));
+                    renderProducts(currentFilter);
+                    await dbPut('products', defaultProducts);
+                }
+
+                const cloudCreds = await dbGet('admin_creds');
+                if (cloudCreds && cloudCreds.user && cloudCreds.pass) {
+                    adminCredsCache = cloudCreds;
+                    localStorage.setItem('nano_admin_creds', JSON.stringify(cloudCreds));
+                } else if (cloudCreds === null) {
+                    await dbPut('admin_creds', adminCredsCache);
+                }
+            } catch (err) {
+                console.warn("تعذر المزامنة الفورية مع السحابة، يتم استخدام النسخة المحلية:", err);
+            }
+        }
+
+        window.onload = async () => {
             const params = new URLSearchParams(window.location.search);
             const isAdminLink = params.get('mode') === 'admin';
 
@@ -1080,9 +1126,11 @@
 
             renderProducts('all');
             initScrollReveal();
+            await syncFromCloud();
         };
 
         function renderProducts(filter = 'all') {
+            currentFilter = filter;
             const grid = document.getElementById('productsGrid');
             grid.innerHTML = '';
 
@@ -1128,8 +1176,7 @@
         }
 
         function getAdminCredentials() {
-            const saved = JSON.parse(localStorage.getItem('nano_admin_creds'));
-            return saved || { user: 'nano', pass: 'nano2026' };
+            return adminCredsCache || JSON.parse(localStorage.getItem('nano_admin_creds')) || { user: 'nano', pass: 'nano2026' };
         }
 
         function openLoginModal() {
@@ -1140,10 +1187,19 @@
             document.getElementById('loginModal').classList.add('open');
         }
 
-        function handleAdminLogin(e) {
+        async function handleAdminLogin(e) {
             e.preventDefault();
             const user = document.getElementById('adminUser').value.trim();
             const pass = document.getElementById('adminPass').value.trim();
+
+            try {
+                const cloudCreds = await dbGet('admin_creds');
+                if (cloudCreds && cloudCreds.user && cloudCreds.pass) {
+                    adminCredsCache = cloudCreds;
+                    localStorage.setItem('nano_admin_creds', JSON.stringify(cloudCreds));
+                }
+            } catch (_) {}
+
             const creds = getAdminCredentials();
 
             if (user === creds.user && pass === creds.pass) {
@@ -1166,7 +1222,7 @@
             document.getElementById('credentialsModal').classList.add('open');
         }
 
-        function saveNewCredentials(e) {
+        async function saveNewCredentials(e) {
             e.preventDefault();
             if (!isAdmin) return;
             const newUser = document.getElementById('newUserInput').value.trim();
@@ -1182,9 +1238,17 @@
                 return;
             }
 
-            localStorage.setItem('nano_admin_creds', JSON.stringify({ user: newUser, pass: newPass }));
+            const updatedCreds = { user: newUser, pass: newPass };
+            adminCredsCache = updatedCreds;
+            localStorage.setItem('nano_admin_creds', JSON.stringify(updatedCreds));
+
+            try {
+                await dbPut('admin_creds', updatedCreds);
+                showToast("تم تحديث اسم المستخدم وكلمة المرور بنجاح!");
+            } catch (err) {
+                showToast("تم الحفظ محلياً؛ تحقق من اتصال الإنترنت للمزامنة السحابية.");
+            }
             closeModal('credentialsModal');
-            showToast("تم تحديث اسم المستخدم وكلمة المرور بنجاح!");
         }
 
         function enableAdminUI() {
@@ -1235,7 +1299,18 @@
             }
         }
 
-        function saveProduct(e) {
+        async function persistProducts() {
+            localStorage.setItem('nano_products', JSON.stringify(products));
+            try {
+                await dbPut('products', products);
+                return true;
+            } catch (err) {
+                console.warn("فشل حفظ المنتجات في قاعدة البيانات السحابية:", err);
+                return false;
+            }
+        }
+
+        async function saveProduct(e) {
             e.preventDefault();
             const id = document.getElementById('editProductId').value;
             const name = document.getElementById('prodName').value;
@@ -1247,7 +1322,6 @@
             if (id) {
                 const index = products.findIndex(p => p.id == id);
                 products[index] = { id: Number(id), name, category, price, desc, image: imageUrl };
-                showToast("تم تحديث بيانات وسعر المنتج بنجاح!");
             } else {
                 const newProduct = {
                     id: Date.now(),
@@ -1258,29 +1332,29 @@
                     image: imageUrl
                 };
                 products.unshift(newProduct);
-                showToast("تمت إضافة المنتج الجديد إلى المتجر!");
             }
 
-            localStorage.setItem('nano_products', JSON.stringify(products));
-            renderProducts('all');
+            const synced = await persistProducts();
+            renderProducts(currentFilter);
             closeModal('productModal');
+            showToast(synced ? "تم الحفظ ونشر التعديل لجميع الزبائن!" : "تم الحفظ محلياً؛ تأكدي من إعدادات قاعدة البيانات.");
         }
 
-        function deleteProduct(id) {
+        async function deleteProduct(id) {
             if (confirm("هل أنتِ متأكدة من حذف هذا المنتج من المتجر؟")) {
                 products = products.filter(p => p.id !== id);
-                localStorage.setItem('nano_products', JSON.stringify(products));
-                renderProducts('all');
-                showToast("تم حذف المنتج");
+                await persistProducts();
+                renderProducts(currentFilter);
+                showToast("تم حذف المنتج وتحديث المتجر");
             }
         }
 
-        function resetDefaultProducts() {
+        async function resetDefaultProducts() {
             if (confirm("هل تريدين استعادة قائمة المنتجات الافتراضية؟")) {
                 products = defaultProducts;
-                localStorage.setItem('nano_products', JSON.stringify(products));
-                renderProducts('all');
-                showToast("تمت استعادة المنتجات الافتراضية");
+                await persistProducts();
+                renderProducts(currentFilter);
+                showToast("تمت استعادة المنتجات الافتراضية للجميع");
             }
         }
 
